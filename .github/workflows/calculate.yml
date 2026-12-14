@@ -23,6 +23,30 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
 
+      - name: Apply local patches
+        run: |
+          shopt -s nullglob
+          for p in .github/patches/*.patch; do
+            if git apply --reverse --check "$p" 2>/dev/null; then
+              echo "Already applied: $p"
+            else
+              git apply --verbose "$p"
+            fi
+          done
+
+          # Bump PKG_RELEASE only when the Makefile was just patched
+          if ! git diff --quiet -- Makefile; then
+            rel=$(sed -n 's/^PKG_RELEASE:=//p' Makefile)
+            sed -i "s/^PKG_RELEASE:=.*/PKG_RELEASE:=$((rel + 1))/" Makefile
+          fi
+
+          if ! git diff --quiet; then
+            git config user.name "GitHub Action"
+            git config user.email "actions-user@users.noreply.github.com"
+            git commit -am "Apply local patches"
+            git push origin HEAD:${{ github.ref_name }}
+          fi
+
       - name: Check source mode
         id: mode
         run: |

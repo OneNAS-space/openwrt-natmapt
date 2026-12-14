@@ -1,0 +1,17 @@
+diff --git a/files/natmap.init b/files/natmap.init
+index 2817df5..1855d01 100644
+--- a/files/natmap.init
++++ b/files/natmap.init
+@@ -483,12 +483,6 @@ stop_service() {
+ 	clear_status_files "$sid"
+ }
+ 
+-service_stopped() {
+-	sleep 1s # Wait for procd_kill complete
+-
+-	ps | grep natmap | awk '{print $1}' | xargs kill -9
+-}
+-
+ reload_service() {
+ 	stop "$@"
+ 	start "$@"

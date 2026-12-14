@@ -23,7 +23,18 @@ jobs:
           ref: ${{ github.ref_name }}
           fetch-depth: 0
 
+      - name: Check source mode
+        id: mode
+        run: |
+          if grep -qE '^PKG_UPSTREAM_GITHASH:=[[:space:]]*[^[:space:]]' Makefile; then
+            echo "git=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "git=false" >> "$GITHUB_OUTPUT"
+            echo "Release tarball mode, skip PKG_MIRROR_HASH."
+          fi
+
       - uses: Jackie264/actions-repo/package-mirror-hash-calculator@latest
+        if: steps.mode.outputs.git == 'true'
         env:
           COMMIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MAKEFILE: Makefile

@@ -62,5 +62,5 @@ jobs:
         env:
           COMMIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MAKEFILE: Makefile
-          TARGET_VERSION: "25.12.6"
+          TARGET_VERSION: "25.12.7"
           COMMIT_MESSAGE: "Update-PKG_MIRROR_HASH to $NEW_HASH"

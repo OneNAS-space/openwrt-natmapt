@@ -10,7 +10,7 @@ PKG_UPSTREAM_GITHASH:=
 
 PKG_NAME:=natmapt
 PKG_VERSION:=$(PKG_UPSTREAM_VERSION)$(if $(PKG_UPSTREAM_GITHASH),~$(call version_abbrev,$(PKG_UPSTREAM_GITHASH)))
-PKG_RELEASE:=5
+PKG_RELEASE:=2
 SCRIPTS_VERSION:=0.2026.01.24
 
 PKG_SOURCE_SUBDIR:=$(PKG_UPSTREAM_NAME)-$(PKG_UPSTREAM_VERSION)
@@ -56,15 +56,6 @@ endef
 define Package/natmapt/prerm
 #!/bin/sh
 rm -f "$$IPKG_INSTROOT/usr/bin/natmap-curl"
-exit 0
-endef
-
-define Package/natmapt/postinst
-#!/bin/sh
-[ -n "$${IPKG_INSTROOT}" ] && exit 0
-if [ "$$PKG_UPGRADE" = "1" ] && /etc/init.d/natmap enabled; then
-	/etc/init.d/natmap restart
-fi
 exit 0
 endef
 

@@ -1,7 +1,16 @@
 diff --git a/files/natmap.init b/files/natmap.init
-index 1855d01..0618ab1 100644
+index 1855d01..537368d 100644
 --- a/files/natmap.init
 +++ b/files/natmap.init
+@@ -24,7 +24,7 @@ define_nic() {
+ 	# get all active NICs
+ 	for dev in $(ls /sys/class/net/); do
+ 		#ipv4
+-		sub=$(ip -o -4 addr|sed -En "s|.*${dev}\s+inet\s+([0-9\./]+).*|\1|gp"|head -1)
++		sub=$(ip -o -4 addr|sed -En "/${dev}\s+inet\s+/{s|.*${dev}\s+inet\s+([0-9\./]+).*|\1|p;q}")
+ 		eval "NIC_${dev//[[:punct:]]/_}=\"\$sub\""
+ 		#ipv6
+ 		sub=$(ip -o -6 addr|sed -En "s|.*${dev}\s+inet6\s+([A-Za-z0-9\./:]+).*|\1|gp")
 @@ -275,6 +275,13 @@ natmap_instance() {
  	# configure firewall
  	json_add_array firewall
@@ -10,7 +19,7 @@ index 1855d01..0618ab1 100644
 +			# warn "does not specify a destination, assuming 'xxx'".
 +			# If it cannot be resolved, leave it empty and let fw4 auto-detect.
 +			local dest_dev dest_zone=''
-+			dest_dev=$(ip -o -4 route get "$forward_target" 2>/dev/null | sed -n 's/.* dev \([^ ]*\).*/\1/p' | head -1)
++			dest_dev=$(ip -o -4 route get "$forward_target" 2>/dev/null | sed -n '/ dev /{s/.* dev \([^ ]*\).*/\1/p;q}')
 +			[ -n "$dest_dev" ] && dest_zone=$($FW -q device "$dest_dev")
 +
  			json_add_object ''
